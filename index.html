@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NovaCode | Soluciones Digitales</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                fontFamily: {
+                    sans: ['Outfit', 'sans-serif'],
+                },
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#a855f7',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        surface: '#1e293b',
+                        whatsapp: '#25D366',
+                    },
+                    animation: {
+                        'blob': 'blob 10s infinite',
+                        'shimmer': 'shimmer 2.5s infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        shimmer: {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(100%)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos Personalizados para Animaciones Avanzadas -->
+    <style>
+        /* 3D TILT EFFECT */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+        }
+
+        .tilt-content {
+            transform: translateZ(20px);
+            /* Pop out effect */
+        }
+
+        /* SPOTLIGHT EFFECT */
+        .spotlight-card {
+            position: relative;
+            overflow: hidden;
+            background-color: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .spotlight-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: radial-gradient(800px circle at var(--mouse-x) var(--mouse-y),
+                    rgba(255, 255, 255, 0.4),
+                    transparent 40%);
+            -webkit-mask:
+                linear-gradient(#fff 0 0) content-box,
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+
+        .spotlight-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y),
+                    rgba(99, 102, 241, 0.1),
+                    transparent 40%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .spotlight-card:hover .spotlight-bg {
+            opacity: 1;
+        }
+
+        /* Text Reveal Animation (Letter by Letter) */
+        .char-reveal {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.5s cubic-bezier(0.2, 0.65, 0.3, 0.9),
+                transform 0.5s cubic-bezier(0.2, 0.65, 0.3, 0.9);
+        }
+
+        .char-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scroll Reveal Classes (Block Level) */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-on-scroll.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Magnetic Button Wrapper */
+        .magnetic-wrap {
+            display: inline-block;
+            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+        }
+
+        /* Shimmer Button Effect */
+        .btn-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.2),
+                    transparent);
+            transform: translateX(-100%);
+            animation: shimmer 3s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
+        }
+
+        /* Utilities */
+        .text-glow {
+            text-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .hidden-custom {
+            display: none !important;
+        }
+
+        canvas#hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Keyframes for Title Fade Up */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-title-up {
+            animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            /* Start hidden */
+            animation-delay: 0.3s;
+        }
+
+        /* FAQ Accordion Styles */
+        details>summary {
+            list-style: none;
+        }
+
+        details>summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details[open] summary~* {
+            animation: sweep .3s ease-in-out;
+        }
+
+        @keyframes sweep {
+            0% {
+                opacity: 0;
+                transform: translateY(-10px)
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+    </style>
+
+    <!-- Import Map for GenAI -->
+    <script type="importmap">
+    {
+      "imports": {
+        "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+        "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
+        "react": "https://aistudiocdn.com/react@^19.2.0",
+        "react/": "https://aistudiocdn.com/react@^19.2.0/"
+      }
+    }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-darker text-white font-sans antialiased overflow-x-hidden selection:bg-primary selection:text-white">
+
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-6 bg-transparent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <a href="#" class="flex items-center gap-2 group">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center transform group-hover:rotate-12 transition-transform duration-300 shadow-lg shadow-primary/20">
+                        <i data-lucide="code-2" class="text-white w-6 h-6"></i>
+                    </div>
+                    <span
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
+                        NovaCode
+                    </span>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="#home"
+                        class="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all text-sm font-medium">Inicio</a>
+                    <a href="#services"
+                        class="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all text-sm font-medium">Servicios</a>
+                    <a href="#portfolio"
+                        class="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all text-sm font-medium">Portafolio</a>
+                    <a href="#faq"
+                        class="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all text-sm font-medium">FAQ</a>
+                    <a href="#contact"
+                        class="ml-4 px-6 py-2.5 bg-white text-darker rounded-full font-bold hover:bg-primary hover:text-white hover:shadow-lg hover:shadow-primary/30 transition-all duration-300 text-sm transform hover:-translate-y-0.5">
+                        Contactar
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white p-2">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu"
+            class="hidden md:hidden absolute top-full left-0 w-full bg-darker/95 backdrop-blur-xl border-b border-white/10 shadow-xl transition-all duration-300 origin-top transform scale-y-0 opacity-0">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="#home"
+                    class="block px-4 py-3 rounded-lg text-base font-medium text-gray-300 hover:text-white hover:bg-white/5 mobile-link">Inicio</a>
+                <a href="#services"
+                    class="block px-4 py-3 rounded-lg text-base font-medium text-gray-300 hover:text-white hover:bg-white/5 mobile-link">Servicios</a>
+                <a href="#portfolio"
+                    class="block px-4 py-3 rounded-lg text-base font-medium text-gray-300 hover:text-white hover:bg-white/5 mobile-link">Portafolio</a>
+                <a href="#faq"
+                    class="block px-4 py-3 rounded-lg text-base font-medium text-gray-300 hover:text-white hover:bg-white/5 mobile-link">FAQ</a>
+                <a href="#contact"
+                    class="block w-full text-center mt-4 bg-gradient-to-r from-primary to-secondary text-white px-5 py-3 rounded-lg font-bold mobile-link shadow-lg">Contactar</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-28 pb-20 overflow-hidden">
+        <!-- Interactive Grid Canvas Background -->
+        <canvas id="hero-canvas"></canvas>
+
+        <!-- Colored Blobs (Behind Canvas) -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+            <div
+                class="absolute top-[-10%] left-[20%] w-[500px] h-[500px] bg-primary/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob">
+            </div>
+            <div
+                class="absolute top-[10%] right-[20%] w-[400px] h-[400px] bg-secondary/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000">
+            </div>
+            <div
+                class="absolute bottom-[-10%] left-[40%] w-[600px] h-[600px] bg-purple-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-4000">
+            </div>
+            <div class="absolute inset-0 bg-darker/30 backdrop-blur-[1px]"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-20 pointer-events-none">
+
+            <!-- RESTORED BADGE: Disponible -->
+            <div
+                class="inline-flex items-center gap-2 mb-8 px-4 py-2 rounded-full border border-green-500/30 bg-green-500/10 backdrop-blur-sm reveal-on-scroll pointer-events-auto">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                </span>
+                <span class="text-green-400 text-xs font-bold tracking-wide uppercase">Disponible para proyectos</span>
+            </div>
+
+            <h1
+                class="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight mb-6 leading-tight pointer-events-auto">
+                <span class="block text-white mb-2 split-text font-extrabold">Construimos el</span>
+
+                <!-- TITULO LIMPIO -->
+                <span
+                    class="block text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary pb-4 animate-title-up">
+                    Futuro Digital
+                </span>
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-xl text-gray-400 mb-10 leading-relaxed reveal-on-scroll pointer-events-auto"
+                style="transition-delay: 200ms;">
+                Transformamos ideas complejas en experiencias web fluidas. Software a medida, e-commerce y sitios de
+                alto impacto.
+            </p>
+
+            <!-- NEW OFFER CARD -->
+            <div class="max-w-4xl mx-auto mb-12 pointer-events-auto reveal-on-scroll" style="transition-delay: 300ms;">
+                <div
+                    class="relative bg-darker/60 backdrop-blur-xl border border-yellow-500/30 rounded-3xl p-6 md:p-8 overflow-hidden group hover:border-yellow-500/50 transition-colors shadow-[0_0_30px_rgba(234,179,8,0.1)]">
+                    <!-- Shine effect -->
+                    <div
+                        class="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-400/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out">
+                    </div>
+
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+                        <div class="text-left flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-yellow-500/20 text-yellow-400">
+                                    <i data-lucide="gift" class="w-4 h-4"></i>
+                                </span>
+                                <h3 class="text-yellow-400 font-bold uppercase tracking-wider text-sm">Oferta de
+                                    Lanzamiento</h3>
+                            </div>
+                            <h4 class="text-3xl md:text-4xl font-bold text-white mb-2">
+                                Páginas Web desde <span class="text-yellow-400">S/ 300</span>
+                            </h4>
+                            <div class="inline-block bg-white/5 rounded-lg px-3 py-1 mb-4 border border-white/10">
+                                <span class="text-sm text-gray-300 flex items-center gap-2">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-green-400"></i>
+                                    Incluye <span class="text-white font-bold">Asesoría GRATIS</span>
+                                </span>
+                            </div>
+                            <p class="text-gray-400 text-sm leading-relaxed italic border-l-2 border-white/10 pl-4">
+                                "¿No cuentas con ese dinero ahora o el presupuesto está fuera de tu alcance? Tranquilo,
+                                <span class="text-white font-medium">nos acomodamos a tu presupuesto</span>."
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-4 min-w-[280px]">
+                            <!-- Countdown Timer -->
+                            <div class="grid grid-cols-4 gap-2 text-center w-full">
+                                <div class="bg-surface/80 rounded-lg p-2 border border-white/5">
+                                    <div id="days" class="text-2xl font-bold text-white">00</div>
+                                    <div class="text-[10px] text-gray-500 uppercase">Días</div>
+                                </div>
+                                <div class="bg-surface/80 rounded-lg p-2 border border-white/5">
+                                    <div id="hours" class="text-2xl font-bold text-white">00</div>
+                                    <div class="text-[10px] text-gray-500 uppercase">Hs</div>
+                                </div>
+                                <div class="bg-surface/80 rounded-lg p-2 border border-white/5">
+                                    <div id="minutes" class="text-2xl font-bold text-white">00</div>
+                                    <div class="text-[10px] text-gray-500 uppercase">Min</div>
+                                </div>
+                                <div class="bg-surface/80 rounded-lg p-2 border border-white/5">
+                                    <div id="seconds" class="text-2xl font-bold text-white">00</div>
+                                    <div class="text-[10px] text-gray-500 uppercase">Seg</div>
+                                </div>
+                            </div>
+
+                            <!-- CTA Button -->
+                            <a href="https://wa.me/525512345678" target="_blank"
+                                class="w-full btn-shimmer relative bg-whatsapp hover:bg-green-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-green-500/20 transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+                                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                                Reclamar Oferta en WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce text-gray-500 z-20 pointer-events-none">
+            <i data-lucide="chevron-down" class="w-8 h-8 opacity-50"></i>
+        </div>
+    </section>
+
+    <!-- Services Section with Spotlight & 3D Tilt -->
+    <section id="services" class="py-32 bg-darker relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20 reveal-on-scroll">
+                <h2 class="text-4xl md:text-6xl font-bold mb-6 text-white">
+                    Nuestros <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Servicios</span>
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto text-lg">
+                    Soluciones de ingeniería de software diseñadas para escalar tu negocio.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="cards-container">
+                <!-- Card 1 -->
+                <div class="spotlight-card tilt-card rounded-3xl p-8 group reveal-on-scroll" data-tilt>
+                    <div class="spotlight-bg"></div>
+                    <div class="relative z-10 tilt-content">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center mb-6 border border-white/10 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(59,130,246,0.2)]">
+                            <i data-lucide="shopping-cart" class="text-blue-400 w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Tiendas Virtuales</h3>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            Desarrollamos e-commerce de alto rendimiento. Shopify, WooCommerce o soluciones Headless
+                            personalizadas para maximizar tus ventas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="spotlight-card tilt-card rounded-3xl p-8 group reveal-on-scroll" data-tilt>
+                    <div class="spotlight-bg"></div>
+                    <div class="relative z-10 tilt-content">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center mb-6 border border-white/10 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
+                            <i data-lucide="layout" class="text-purple-400 w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Webs Corporativas</h3>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            Diseño UI/UX de clase mundial. Sitios que no solo informan, sino que convierten visitantes
+                            en clientes leales.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="spotlight-card tilt-card rounded-3xl p-8 group reveal-on-scroll" data-tilt>
+                    <div class="spotlight-bg"></div>
+                    <div class="relative z-10 tilt-content">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500/20 to-red-500/20 flex items-center justify-center mb-6 border border-white/10 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(249,115,22,0.2)]">
+                            <i data-lucide="database" class="text-orange-400 w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">SaaS & Apps</h3>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            Arquitectura de software robusta. Construimos aplicaciones web complejas, Dashboards y
+                            sistemas de gestión interna (CRM/ERP).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="spotlight-card tilt-card rounded-3xl p-8 group reveal-on-scroll" data-tilt>
+                    <div class="spotlight-bg"></div>
+                    <div class="relative z-10 tilt-content">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center mb-6 border border-white/10 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(34,197,94,0.2)]">
+                            <i data-lucide="zap" class="text-green-400 w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Landing Pages</h3>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            Páginas optimizadas para velocidad y conversión (CRO). Ideales para lanzamientos de
+                            productos y campañas de marketing.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="spotlight-card tilt-card rounded-3xl p-8 group reveal-on-scroll" data-tilt>
+                    <div class="spotlight-bg"></div>
+                    <div class="relative z-10 tilt-content">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-gradient-to-br from-yellow-500/20 to-amber-500/20 flex items-center justify-center mb-6 border border-white/10 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(234,179,8,0.2)]">
+                            <i data-lucide="smartphone" class="text-yellow-400 w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">vCards & QR</h3>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            Tarjetas de presentación digitales con tecnología NFC y QR. La forma moderna y ecológica de
+                            hacer networking.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="spotlight-card tilt-card rounded-3xl p-8 group reveal-on-scroll" data-tilt>
+                    <div class="spotlight-bg"></div>
+                    <div class="relative z-10 tilt-content">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-blue-500/20 flex items-center justify-center mb-6 border border-white/10 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+                            <i data-lucide="globe" class="text-indigo-400 w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">SEO & Performance</h3>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            Optimizamos tu sitio para los motores de búsqueda y garantizamos tiempos de carga
+                            ultrarrápidos.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="py-32 bg-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal-on-scroll">
+                <div>
+                    <h2 class="text-4xl md:text-6xl font-bold text-white mb-4">
+                        Trabajos <span class="text-secondary">Destacados</span>
+                    </h2>
+                    <p class="text-gray-400">Calidad que habla por sí misma.</p>
+                </div>
+                <a href="#"
+                    class="hidden md:flex items-center gap-2 text-white border-b border-primary hover:text-primary transition-colors pb-1">
+                    Ver galería completa <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Project 1 (Image Fixed: Fashion Store) -->
+                <div class="group relative rounded-3xl overflow-hidden aspect-[16/10] cursor-pointer reveal-on-scroll">
+                    <img loading="lazy"
+                        src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=75&w=800&auto=format&fit=crop"
+                        alt="Project"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-darker via-darker/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8">
+                        <div
+                            class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <span
+                                class="inline-block px-3 py-1 bg-primary/20 border border-primary/30 rounded-full text-primary text-xs font-bold uppercase tracking-wider mb-3">E-commerce</span>
+                            <h3 class="text-2xl font-bold text-white mb-2">Urban Streetwear</h3>
+                            <p class="text-gray-300 text-sm line-clamp-2">Plataforma de venta de ropa con experiencia de
+                                usuario inmersiva.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 (Optimized) -->
+                <div
+                    class="group relative rounded-3xl overflow-hidden aspect-[16/10] cursor-pointer reveal-on-scroll transition-delay-200">
+                    <img loading="lazy"
+                        src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=75&w=800&auto=format&fit=crop"
+                        alt="Project"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-darker via-darker/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8">
+                        <div
+                            class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <span
+                                class="inline-block px-3 py-1 bg-secondary/20 border border-secondary/30 rounded-full text-secondary text-xs font-bold uppercase tracking-wider mb-3">Dashboard</span>
+                            <h3 class="text-2xl font-bold text-white mb-2">FinTech Analytics</h3>
+                            <p class="text-gray-300 text-sm line-clamp-2">Panel administrativo para visualización de
+                                datos financieros en tiempo real.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 (Optimized) -->
+                <div class="group relative rounded-3xl overflow-hidden aspect-[16/10] cursor-pointer reveal-on-scroll">
+                    <img loading="lazy"
+                        src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=75&w=800&auto=format&fit=crop"
+                        alt="Project"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-darker via-darker/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8">
+                        <div
+                            class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <span
+                                class="inline-block px-3 py-1 bg-green-500/20 border border-green-500/30 rounded-full text-green-400 text-xs font-bold uppercase tracking-wider mb-3">Landing
+                                Page</span>
+                            <h3 class="text-2xl font-bold text-white mb-2">Neon Events</h3>
+                            <p class="text-gray-300 text-sm line-clamp-2">Sitio promocional para festival de música
+                                electrónica.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4 (Optimized) -->
+                <div
+                    class="group relative rounded-3xl overflow-hidden aspect-[16/10] cursor-pointer reveal-on-scroll transition-delay-200">
+                    <img loading="lazy"
+                        src="https://images.unsplash.com/photo-1555421689-491a97ff2040?q=75&w=800&auto=format&fit=crop"
+                        alt="Project"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-darker via-darker/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8">
+                        <div
+                            class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <span
+                                class="inline-block px-3 py-1 bg-blue-500/20 border border-blue-500/30 rounded-full text-blue-400 text-xs font-bold uppercase tracking-wider mb-3">Corporate</span>
+                            <h3 class="text-2xl font-bold text-white mb-2">Legal Tech</h3>
+                            <p class="text-gray-300 text-sm line-clamp-2">Portal corporativo para firma de abogados
+                                internacional.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section (NEW) -->
+    <section id="faq" class="py-24 bg-darker/50 relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-on-scroll">
+                <h2 class="text-3xl md:text-5xl font-bold text-white mb-4">
+                    Preguntas <span class="text-primary">Frecuentes</span>
+                </h2>
+                <p class="text-gray-400">Resolvemos tus dudas antes de empezar.</p>
+            </div>
+
+            <div class="space-y-4 reveal-on-scroll">
+                <!-- Question 1 -->
+                <details
+                    class="group bg-surface/50 border border-white/5 rounded-2xl overflow-hidden transition-all duration-300 hover:border-white/10 open:bg-surface/80">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer select-none">
+                        <h3 class="text-lg font-medium text-white group-hover:text-primary transition-colors">¿Cuánto
+                            tiempo tarda en estar lista mi web?</h3>
+                        <div class="relative w-8 h-8 flex items-center justify-center">
+                            <i data-lucide="chevron-down"
+                                class="text-gray-400 transition-transform duration-300 group-open:rotate-180"></i>
+                        </div>
+                    </summary>
+                    <div class="px-6 pb-6 pt-0 text-gray-400 leading-relaxed border-t border-white/5 mt-2">
+                        <p class="mt-4">El tiempo depende de la complejidad. Una <strong>Landing Page</strong> puede
+                            estar lista en 3-5 días hábiles. Una <strong>Tienda Virtual</strong> o Web Corporativa toma
+                            entre 2 a 4 semanas. Siempre te daremos un cronograma claro al inicio.</p>
+                    </div>
+                </details>
+
+                <!-- Question 2 -->
+                <details
+                    class="group bg-surface/50 border border-white/5 rounded-2xl overflow-hidden transition-all duration-300 hover:border-white/10 open:bg-surface/80">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer select-none">
+                        <h3 class="text-lg font-medium text-white group-hover:text-primary transition-colors">¿Incluyen
+                            dominio y hosting?</h3>
+                        <div class="relative w-8 h-8 flex items-center justify-center">
+                            <i data-lucide="chevron-down"
+                                class="text-gray-400 transition-transform duration-300 group-open:rotate-180"></i>
+                        </div>
+                    </summary>
+                    <div class="px-6 pb-6 pt-0 text-gray-400 leading-relaxed border-t border-white/5 mt-2">
+                        <p class="mt-4">¡Sí! En la mayoría de nuestros paquetes incluimos el <strong>dominio .com
+                                GRATIS</strong> por un año y alojamiento web de alta velocidad para que no tengas que
+                            preocuparte por configuraciones técnicas.</p>
+                    </div>
+                </details>
+
+                <!-- Question 3 -->
+                <details
+                    class="group bg-surface/50 border border-white/5 rounded-2xl overflow-hidden transition-all duration-300 hover:border-white/10 open:bg-surface/80">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer select-none">
+                        <h3 class="text-lg font-medium text-white group-hover:text-primary transition-colors">¿Puedo
+                            administrar la página yo mismo?</h3>
+                        <div class="relative w-8 h-8 flex items-center justify-center">
+                            <i data-lucide="chevron-down"
+                                class="text-gray-400 transition-transform duration-300 group-open:rotate-180"></i>
+                        </div>
+                    </summary>
+                    <div class="px-6 pb-6 pt-0 text-gray-400 leading-relaxed border-t border-white/5 mt-2">
+                        <p class="mt-4">Absolutamente. Entregamos sitios con un panel de administración intuitivo (como
+                            WordPress o Shopify) y te brindamos una <strong>capacitación grabada</strong> para que
+                            puedas editar textos, subir productos y cambiar imágenes fácilmente.</p>
+                    </div>
+                </details>
+
+                <!-- Question 4 -->
+                <details
+                    class="group bg-surface/50 border border-white/5 rounded-2xl overflow-hidden transition-all duration-300 hover:border-white/10 open:bg-surface/80">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer select-none">
+                        <h3 class="text-lg font-medium text-white group-hover:text-primary transition-colors">¿El
+                            presupuesto es flexible?</h3>
+                        <div class="relative w-8 h-8 flex items-center justify-center">
+                            <i data-lucide="chevron-down"
+                                class="text-gray-400 transition-transform duration-300 group-open:rotate-180"></i>
+                        </div>
+                    </summary>
+                    <div class="px-6 pb-6 pt-0 text-gray-400 leading-relaxed border-t border-white/5 mt-2">
+                        <p class="mt-4">Sí. Entendemos que cada negocio está en una etapa diferente. Si nuestra
+                            propuesta inicial supera tu presupuesto, podemos ajustar el alcance del proyecto o dividir
+                            los pagos para que sea accesible para ti.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section (No Form, Just Socials) -->
+    <section id="contact" class="py-32 bg-darker relative overflow-hidden">
+        <!-- Decorator -->
+        <div
+            class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-b from-primary/5 to-transparent skew-x-12 pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-0 left-0 w-96 h-96 bg-whatsapp/5 rounded-full filter blur-[100px] pointer-events-none">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16 reveal-on-scroll">
+                <h2 class="text-4xl md:text-6xl font-bold text-white mb-6">
+                    ¿Listo para <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Empezar?</span>
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto text-lg leading-relaxed">
+                    Sin formularios largos. Contacta directamente conmigo para una respuesta rápida y personalizada.
+                </p>
+            </div>
+
+            <div class="flex flex-col items-center gap-8">
+
+                <!-- Main WhatsApp Button -->
+                <a href="https://wa.me/525512345678" target="_blank"
+                    class="group relative w-full max-w-lg reveal-on-scroll hover:scale-[1.02] transition-transform duration-300">
+                    <div
+                        class="absolute -inset-1 bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl blur opacity-30 group-hover:opacity-75 transition duration-1000 group-hover:duration-200">
+                    </div>
+                    <div
+                        class="relative flex items-center justify-between px-8 py-6 bg-surface ring-1 ring-white/10 rounded-2xl leading-none transition-all duration-300 group-hover:bg-darker">
+                        <div class="flex items-center gap-6">
+                            <div
+                                class="flex items-center justify-center w-16 h-16 rounded-full bg-whatsapp/10 text-whatsapp shadow-[0_0_15px_rgba(37,211,102,0.2)]">
+                                <i data-lucide="message-circle" class="w-8 h-8"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-gray-400 text-sm font-medium mb-1 uppercase tracking-wider">Respuesta
+                                    Rápida</p>
+                                <h3 class="text-2xl font-bold text-white">Escribir por WhatsApp</h3>
+                            </div>
+                        </div>
+                        <i data-lucide="arrow-right"
+                            class="w-6 h-6 text-gray-500 group-hover:text-whatsapp group-hover:translate-x-2 transition-all"></i>
+                    </div>
+                </a>
+
+                <!-- Other Socials Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-3xl reveal-on-scroll"
+                    style="transition-delay: 200ms;">
+
+                    <a href="mailto:contacto@novacode.com"
+                        class="group flex items-center gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all hover:-translate-y-1 hover:border-white/20">
+                        <div
+                            class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                            <i data-lucide="mail" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold">Email</h4>
+                            <p class="text-xs text-gray-400">contacto@novacode.com</p>
+                        </div>
+                    </a>
+
+                    <a href="#" target="_blank"
+                        class="group flex items-center gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all hover:-translate-y-1 hover:border-white/20">
+                        <div
+                            class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
+                            <i data-lucide="linkedin" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold">LinkedIn</h4>
+                            <p class="text-xs text-gray-400">Conectar Profesional</p>
+                        </div>
+                    </a>
+
+                    <a href="#" target="_blank"
+                        class="group flex items-center gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all hover:-translate-y-1 hover:border-white/20">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gray-500/20 flex items-center justify-center text-gray-300 group-hover:scale-110 transition-transform">
+                            <i data-lucide="github" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold">GitHub</h4>
+                            <p class="text-xs text-gray-400">Ver Código</p>
+                        </div>
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Improved -->
+    <footer class="bg-darker border-t border-white/5 pt-20 pb-10 relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute top-0 left-1/4 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent">
+        </div>
+        <div
+            class="absolute -top-[200px] -right-[200px] w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] pointer-events-none">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-12 mb-16">
+
+                <!-- Brand Column -->
+                <div class="lg:col-span-1">
+                    <a href="#" class="flex items-center gap-2 mb-6 group">
+                        <div
+                            class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center shadow-lg group-hover:rotate-6 transition-transform">
+                            <i data-lucide="code-2" class="text-white w-6 h-6"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-white">NovaCode</span>
+                    </a>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        Potenciamos negocios con tecnología de vanguardia. Especialistas en desarrollo web, e-commerce y
+                        transformación digital.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-surface border border-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:border-primary/50 hover:bg-primary/10 transition-all transform hover:scale-110">
+                            <i data-lucide="github" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-surface border border-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:border-blue-400/50 hover:bg-blue-400/10 transition-all transform hover:scale-110">
+                            <i data-lucide="linkedin" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-surface border border-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:border-pink-500/50 hover:bg-pink-500/10 transition-all transform hover:scale-110">
+                            <i data-lucide="instagram" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">Servicios</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#"
+                                class="text-gray-400 hover:text-primary transition-colors text-sm flex items-center gap-2"><span
+                                    class="w-1 h-1 bg-primary rounded-full opacity-0 hover:opacity-100 transition-opacity"></span>Tiendas
+                                Virtuales</a></li>
+                        <li><a href="#"
+                                class="text-gray-400 hover:text-primary transition-colors text-sm flex items-center gap-2"><span
+                                    class="w-1 h-1 bg-primary rounded-full opacity-0 hover:opacity-100 transition-opacity"></span>Webs
+                                Corporativas</a></li>
+                        <li><a href="#"
+                                class="text-gray-400 hover:text-primary transition-colors text-sm flex items-center gap-2"><span
+                                    class="w-1 h-1 bg-primary rounded-full opacity-0 hover:opacity-100 transition-opacity"></span>Landing
+                                Pages</a></li>
+                        <li><a href="#"
+                                class="text-gray-400 hover:text-primary transition-colors text-sm flex items-center gap-2"><span
+                                    class="w-1 h-1 bg-primary rounded-full opacity-0 hover:opacity-100 transition-opacity"></span>Sistemas
+                                a Medida</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal/Company -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">Compañía</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Sobre
+                                Nosotros</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Portafolio</a>
+                        </li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Términos y
+                                Condiciones</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Política de
+                                Privacidad</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">Newsletter</h4>
+                    <p class="text-gray-400 text-sm mb-4">Recibe tips de tecnología y ofertas exclusivas.</p>
+                    <form class="space-y-3" onsubmit="event.preventDefault(); alert('¡Gracias por suscribirte!');">
+                        <div class="relative">
+                            <input type="email" placeholder="Tu correo electrónico"
+                                class="w-full bg-surface border border-white/10 rounded-lg py-3 px-4 text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder-gray-600">
+                            <button type="submit"
+                                class="absolute right-2 top-2 bottom-2 bg-primary/20 hover:bg-primary text-primary hover:text-white p-1.5 rounded-md transition-all">
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <div
+                        class="mt-6 flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/5 max-w-fit">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        <span class="text-xs text-gray-300">Asesoría <strong>GRATIS</strong> disponible</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-500 text-sm">
+                    © 2024 NovaCode Solutions. Hecho con <i data-lucide="heart"
+                        class="inline w-3 h-3 text-red-500 fill-red-500"></i> y Código.
+                </p>
+                <div class="flex items-center gap-6 text-sm text-gray-500">
+                    <a href="#" class="hover:text-white transition-colors">Privacidad</a>
+                    <a href="#" class="hover:text-white transition-colors">Legal</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Chat Widget -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <!-- Chat Window -->
+        <div id="chat-window"
+            class="hidden-custom mb-4 w-[90vw] md:w-96 bg-surface border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[500px] origin-bottom-right transition-all duration-300">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-primary to-secondary p-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2 rounded-full">
+                        <i data-lucide="bot" class="text-white w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-sm">Asistente Nova</h3>
+                        <span class="flex items-center text-xs text-white/80 gap-1.5">
+                            <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+                            En línea ahora
+                        </span>
+                    </div>
+                </div>
+                <button id="close-chat"
+                    class="text-white/70 hover:text-white transition-colors p-1 hover:bg-white/10 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Messages -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-darker/50 scroll-smooth">
+                <div class="flex justify-start animate-fade-in">
+                    <div
+                        class="max-w-[85%] p-3.5 rounded-2xl text-sm leading-relaxed bg-surface border border-white/10 text-gray-200 rounded-tl-none shadow-sm">
+                        ¡Hola! 👋 Soy Nova, tu asistente de IA. ¿Te gustaría saber más sobre nuestros precios, servicios
+                        o agendar una consulta gratuita?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input -->
+            <div class="p-4 bg-surface border-t border-white/10">
+                <div class="relative flex items-center">
+                    <input type="text" id="chat-input" placeholder="Escribe tu consulta..."
+                        class="w-full bg-darker/50 border border-white/10 rounded-xl pl-4 pr-12 py-3 text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder-gray-500">
+                    <button id="send-btn"
+                        class="absolute right-2 p-2 bg-primary rounded-lg text-white hover:bg-primary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed group">
+                        <i data-lucide="send" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+                    </button>
+                </div>
+                <div class="text-center mt-2.5">
+                    <span
+                        class="text-[10px] text-gray-500 flex items-center justify-center gap-1.5 uppercase tracking-wider font-medium">
+                        <i data-lucide="sparkles" class="w-3 h-3 text-primary"></i> Powered by Gemini AI
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toggle Button -->
+        <button id="toggle-chat"
+            class="group relative flex items-center justify-center w-14 h-14 bg-white text-primary rounded-full shadow-[0_0_20px_rgba(99,102,241,0.5)] hover:shadow-[0_0_30px_rgba(99,102,241,0.7)] transition-all duration-300 hover:-translate-y-1">
+            <i data-lucide="message-circle"
+                class="w-7 h-7 absolute transition-all duration-300 scale-100 rotate-0 group-hover:scale-0 group-hover:rotate-90"
+                id="icon-message"></i>
+            <i data-lucide="chevron-down"
+                class="w-7 h-7 absolute transition-all duration-300 scale-0 -rotate-90 group-hover:scale-100 group-hover:rotate-0"
+                id="icon-close"></i>
+
+            <span id="notification-dot"
+                class="absolute top-0 right-0 w-3.5 h-3.5 bg-red-500 border-2 border-darker rounded-full animate-bounce"></span>
+        </button>
+    </div>
+
+    <!-- Main Logic -->
+    <script type="module">
+        import { GoogleGenAI } from "@google/genai";
+
+        // --- INITIALIZATION ---
+        lucide.createIcons();
+
+        // --- ANIMATIONS & INTERACTIONS ---
+
+        // 1. Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('bg-darker/80', 'backdrop-blur-xl', 'border-b', 'border-white/5', 'py-4');
+                navbar.classList.remove('bg-transparent', 'py-6');
+            } else {
+                navbar.classList.remove('bg-darker/80', 'backdrop-blur-xl', 'border-b', 'border-white/5', 'py-4');
+                navbar.classList.add('bg-transparent', 'py-6');
+            }
+        });
+
+        // 2. Countdown Timer Logic (UPDATED FIXED DATE)
+        const currentYear = new Date().getFullYear();
+        const countDownDate = new Date(`Dec 31, ${currentYear} 23:59:59`).getTime();
+
+        function updateTimer() {
+            const now = new Date().getTime();
+            const distance = countDownDate - now;
+
+            const elDays = document.getElementById("days");
+            const elHours = document.getElementById("hours");
+            const elMinutes = document.getElementById("minutes");
+            const elSeconds = document.getElementById("seconds");
+
+            if (distance < 0) {
+                if (elDays) elDays.innerText = "00";
+                if (elHours) elHours.innerText = "00";
+                if (elMinutes) elMinutes.innerText = "00";
+                if (elSeconds) elSeconds.innerText = "00";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            if (elDays) elDays.innerText = days;
+            if (elHours) elHours.innerText = hours < 10 ? '0' + hours : hours;
+            if (elMinutes) elMinutes.innerText = minutes < 10 ? '0' + minutes : minutes;
+            if (elSeconds) elSeconds.innerText = seconds < 10 ? '0' + seconds : seconds;
+        }
+
+        setInterval(updateTimer, 1000);
+        updateTimer(); // Run once immediately
+
+        // 3. Spotlight Effect
+        const cardsContainer = document.getElementById('cards-container');
+        const cards = document.querySelectorAll('.spotlight-card');
+
+        if (cardsContainer) {
+            cardsContainer.onmousemove = e => {
+                for (const card of cards) {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    card.style.setProperty("--mouse-x", `${x}px`);
+                    card.style.setProperty("--mouse-y", `${y}px`);
+                }
+            };
+        }
+
+        // 4. 3D Tilt Effect
+        function initTilt() {
+            const tiltCards = document.querySelectorAll('.tilt-card');
+
+            tiltCards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = ((y - centerY) / centerY) * -5; // Max 5 deg
+                    const rotateY = ((x - centerX) / centerX) * 5; // Max 5 deg
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+                    card.style.transition = 'transform 0.5s ease';
+                    setTimeout(() => {
+                        card.style.transition = '';
+                    }, 500);
+                });
+            });
+        }
+        initTilt();
+
+
+        // 5. Scroll Reveal
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+
+        // 6. Clean Split Text Animation
+        const splitTextElements = document.querySelectorAll('.split-text');
+        splitTextElements.forEach(el => {
+            const text = el.textContent.trim();
+            el.textContent = '';
+            const words = text.split(' ');
+
+            words.forEach((word, wordIndex) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.style.display = 'inline-block';
+                wordSpan.style.whiteSpace = 'pre';
+
+                const letters = word.split('');
+                letters.forEach((char, charIndex) => {
+                    const span = document.createElement('span');
+                    span.textContent = char;
+                    span.className = 'char-reveal';
+                    const delay = (wordIndex * 150) + (charIndex * 30) + 100;
+                    span.style.transitionDelay = `${delay}ms`;
+                    wordSpan.appendChild(span);
+                });
+
+                if (wordIndex < words.length - 1) {
+                    const space = document.createElement('span');
+                    space.innerHTML = '&nbsp;';
+                    wordSpan.appendChild(space);
+                }
+                el.appendChild(wordSpan);
+            });
+
+            setTimeout(() => {
+                el.querySelectorAll('.char-reveal').forEach(span => span.classList.add('visible'));
+            }, 100);
+        });
+
+
+        // 7. Interactive Grid Canvas
+        const canvas = document.getElementById('hero-canvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let dots = [];
+            const mouse = { x: -1000, y: -1000 };
+            const DOT_SPACING = 30;
+            const INFLUENCE_RADIUS = 150;
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            class Dot {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    this.originX = x;
+                    this.originY = y;
+                    this.size = 1.5;
+                    this.color = 'rgba(255, 255, 255, 0.15)';
+                }
+
+                draw() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                update() {
+                    const dx = mouse.x - this.originX;
+                    const dy = mouse.y - this.originY;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < INFLUENCE_RADIUS) {
+                        const angle = Math.atan2(dy, dx);
+                        const force = (INFLUENCE_RADIUS - dist) / INFLUENCE_RADIUS;
+                        const moveDist = force * 20; // Max displacement
+
+                        this.x = this.originX - Math.cos(angle) * moveDist;
+                        this.y = this.originY - Math.sin(angle) * moveDist;
+                        this.size = 1.5 + force * 2; // Grow slightly
+                        this.color = `rgba(99, 102, 241, ${0.15 + force * 0.5})`; // Glow color
+                    } else {
+                        this.x = this.originX;
+                        this.y = this.originY;
+                        this.size = 1.5;
+                        this.color = 'rgba(255, 255, 255, 0.15)';
+                    }
+                }
+            }
+
+            function initGrid() {
+                dots = [];
+                for (let x = 0; x < canvas.width; x += DOT_SPACING) {
+                    for (let y = 0; y < canvas.height; y += DOT_SPACING) {
+                        dots.push(new Dot(x, y));
+                    }
+                }
+            }
+
+            function animateGrid() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                dots.forEach(dot => {
+                    dot.update();
+                    dot.draw();
+                });
+                requestAnimationFrame(animateGrid);
+            }
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                initGrid();
+            });
+
+            canvas.addEventListener('mousemove', e => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                mouse.x = -1000;
+                mouse.y = -1000;
+            });
+
+            initGrid();
+            animateGrid();
+        }
+
+
+        // --- MOBILE MENU ---
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        let isMenuOpen = false;
+
+        if (mobileBtn && mobileMenu) {
+            mobileBtn.addEventListener('click', () => {
+                isMenuOpen = !isMenuOpen;
+                if (isMenuOpen) {
+                    mobileMenu.classList.remove('hidden');
+                    setTimeout(() => {
+                        mobileMenu.classList.remove('scale-y-0', 'opacity-0');
+                    }, 10);
+                    mobileBtn.innerHTML = '<i data-lucide="x" class="w-6 h-6"></i>';
+                } else {
+                    mobileMenu.classList.add('scale-y-0', 'opacity-0');
+                    setTimeout(() => {
+                        mobileMenu.classList.add('hidden');
+                    }, 300);
+                    mobileBtn.innerHTML = '<i data-lucide="menu" class="w-6 h-6"></i>';
+                }
+                lucide.createIcons();
+            });
+
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    isMenuOpen = false;
+                    mobileMenu.classList.add('scale-y-0', 'opacity-0');
+                    setTimeout(() => {
+                        mobileMenu.classList.add('hidden');
+                    }, 300);
+                    mobileBtn.innerHTML = '<i data-lucide="menu" class="w-6 h-6"></i>';
+                    lucide.createIcons();
+                });
+            });
+        }
+
+        // --- GEMINI CHAT LOGIC ---
+        const SYSTEM_INSTRUCTION = `
+      Eres "Nova", el asistente de inteligencia artificial de NovaCode Solutions.
+      Tu objetivo es ayudar a clientes potenciales a entender los servicios de desarrollo web y software que ofrecemos y convencerlos de agendar una cita o pedir una cotización.
+      
+      SERVICIOS:
+      - Tiendas Virtuales (Shopify/WooCommerce/Custom)
+      - Páginas Corporativas
+      - Sistemas SaaS & Dashboards
+      - Landing Pages
+      
+      TONO: Profesional, conciso, útil. Usa emojis con moderación.
+      `;
+
+        let chatSession = null;
+        let isChatOpen = false;
+
+        const toggleBtn = document.getElementById('toggle-chat');
+        const chatWindow = document.getElementById('chat-window');
+        const closeChatBtn = document.getElementById('close-chat');
+        const notificationDot = document.getElementById('notification-dot');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        async function initializeChat() {
+            const apiKey = process.env.API_KEY;
+            if (!apiKey) return;
+            try {
+                const ai = new GoogleGenAI({ apiKey });
+                chatSession = ai.chats.create({
+                    model: 'gemini-2.5-flash',
+                    config: { systemInstruction: SYSTEM_INSTRUCTION },
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        function toggleChat() {
+            isChatOpen = !isChatOpen;
+            if (isChatOpen) {
+                chatWindow.classList.remove('hidden-custom');
+                notificationDot.classList.add('hidden-custom');
+                initializeChat();
+            } else {
+                chatWindow.classList.add('hidden-custom');
+            }
+        }
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', toggleChat);
+            closeChatBtn.addEventListener('click', toggleChat);
+        }
+
+        function addMessage(text, role) {
+            const div = document.createElement('div');
+            div.className = role === 'user' ? 'flex justify-end animate-fade-in' : 'flex justify-start animate-fade-in';
+            div.innerHTML = `
+          <div class="max-w-[85%] p-3.5 rounded-2xl text-sm leading-relaxed shadow-sm ${role === 'user'
+                    ? 'bg-primary text-white rounded-tr-none'
+                    : 'bg-surface border border-white/10 text-gray-200 rounded-tl-none'
+                }">${text}</div>
+        `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showLoading() {
+            const div = document.createElement('div');
+            div.id = 'loading-bubble';
+            div.className = 'flex justify-start animate-fade-in';
+            div.innerHTML = `
+          <div class="bg-surface border border-white/10 p-4 rounded-2xl rounded-tl-none flex items-center gap-1.5 shadow-sm">
+            <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></div>
+            <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce animation-delay-200"></div>
+            <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce animation-delay-400"></div>
+          </div>
+        `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function handleSend() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            chatInput.value = '';
+            showLoading();
+
+            if (!chatSession) await initializeChat();
+
+            try {
+                if (chatSession) {
+                    const response = await chatSession.sendMessage({ message: text });
+                    document.getElementById('loading-bubble')?.remove();
+                    addMessage(response.text, 'model');
+                } else {
+                    document.getElementById('loading-bubble')?.remove();
+                    addMessage("Servicio no disponible momentáneamente.", 'model');
+                }
+            } catch (error) {
+                document.getElementById('loading-bubble')?.remove();
+                addMessage("Error de conexión.", 'model');
+            }
+        }
+
+        if (sendBtn) {
+            sendBtn.addEventListener('click', handleSend);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleSend();
+            });
+        }
+
+    </script>
+</body>
+
+</html>
